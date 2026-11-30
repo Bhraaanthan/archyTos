@@ -1,0 +1,138 @@
+B ARCH 2021 
+Course 
+No.  Course Name  L-T-S- P/D  Credits  Year of introduction 
+AET 301 THEORY OF STRUCTURES- V  2-1-0-0  3  2021 
+ 
+Course Objectives: 
+This course provides fundamental concept of steel and timber structures and their design.  It 
+enables the students to design and detail steel structural elements such as tension members, 
+compression members, and flexural members along with connection design.  In addition, an 
+introduction to the design of timber structures is given, which enable the students to design a 
+timber beam and a column.  The course also trains the students to use the code of practice of 
+steel design, IS 800: 2007.   
+Course Outcomes:  
+After the completion of this course, the students will be able to  
+Course 
+Outcome 
+Description of Course Outcome Prescribed 
+learning level 
+CO - 1 Comprehend the design philosophies of Limit state 
+method and working stress method.    
+Understanding 
+CO - 2 Recall the structural behaviour of elements subjected to 
+tension, compression, and flexure.  
+Remembering 
+CO - 3 Design proper bolted or welded connections for steel 
+structures subjected to given set of loading 
+Creating 
+CO - 4 Apply the principles of limit state method to design the 
+steel elements such as tension members, compression 
+members, and flexural members subjected to dead and 
+live loads following IS 800: 2007 
+Creating 
+CO - 5  Apply the principles of working stress method to design 
+the timber elements such as beams and columns 
+Creating 
+ 
+Mark distribution: 
+Total marks Continuous 
+internal evaluation 
+marks 
+End semester 
+examination marks 
+End semester 
+examination 
+duration 
+100 40 60 3 hours 
+ 
+Continuous internal evaluation pattern: 
+Attendance                                                         : 4 Marks 
+Continuous assessment tests (2 numbers)         : 20 Marks 
+Assignment/Quiz/Course project                      : 16 Marks 
+ 
+
+B ARCH 2021 
+End semester examination pattern: 
+There will be two parts; Part A and Part B.  Part A contain 5 questions from each module, having 
+4 marks for each question.  Students should answer all the questions.  Part B contains 2 questions 
+from each module, of which the student should answer any one.  Each question can have  sub 
+divisions and carries 8 marks. 
+Standards Permitted in the exam hall: 
+IS 800: 2007 Indian Standard, General construction in steel – Code of Practice, 
+Bureau of Indian Standards. 
+SP: 6(1) -1964, Hand book for structural engineers - 1, Structural steel sections, Bureau of Indian 
+Standards 
+IS 883: 1994 Indian Standard, Design of structural timber in building – Code of Practice, Bureau 
+of Indian Standards. 
+Syllabus 
+Introduction to steel and steel structures- Limit state design concept - Analysis and design of 
+bolted and welded connections - Analysis and design of different structural members such as 
+tension members, compression members, column bases and flexural members - Working stress 
+method of design - Timber structures - Design of timber beams and columns - Flitched timber 
+beams 
+Course Plan 
+ 
+Module  Topic  Course Outcome No. of hours  
+I 
+Introduction to steel and steel structures, Properties of steel; 
+Structural steel sections Limit state design concept 
+Types of Connection, Analysis and Design of Bolted and 
+Welded Connection (Moment Connection not required). 
+CO1 
+CO3 9  
+II Tension members – Types of sections – net area -Design of tension members – Plate and single angled member CO1 CO2 CO3 9 
+FIRST INTERNAL TEST 
+III 
+Compression Members-Design of Struts - normal sections, 
+single angled section.  
+Solid and Built –up Columns for axial load Battens and lacing 
+(Only theory is required) 
+Column Bases-Design of slab bases only 
+CO1 
+CO2 
+CO4 9 
+IV 
+Flexural members – laterally restrained and laterally 
+unrestrained beams – Simple and compound beams (Concept 
+only) - Design of laterally restrained beam 
+CO1 
+CO2 
+CO4 9 
+SECOND INTERNAL TEST 
+
+B ARCH 2021 
+V 
+Introduction to Working stress method of design 
+Timber structures, Types of timber – Classification, allowable 
+stresses 
+Design of timber beams - flexure, shear, bearing and 
+deflection considerations 
+Flitched timber beam- Types of Flitched Beam-Design of 
+flitched timber beam 
+Design of timber column 
+CO1 
+CO2 
+CO5 
+9 
+END SEMESTER EXAMINATION 
+ 
+Reference Books/ Standards: 
+ S. Ramachandra, Design of Steel Structures - Standard Book House, Delhi, 1984 
+ N. Subramanian, Design of Steel Structures, Oxford Publications 
+ S.K Duggal, Limit State Design of Steel Structures, Mc Graw Hill Publications 
+ SP 6 – Part 1: 1964 (Reaffirmed 2003), Handbook for structural engineers - 1. Structural 
+steel sections 
+ A.S. Arya, Structural Design in Steel, Masonry and Timber, Nemchand and Bros, 
+Roorkee, 1971. 
+  Dayaratnam P., Design of Steel Structures, Oxford and IBH Publishing Co. 
+ Gurucharan Singh, Design of Steel Structures, Standard Publishers, New Delhi, 1982 
+  L.S. Negi, Design of Streel Structures – Tata McGraw Hill Publishing Company Ltd. 
+New Delhi, 1997  
+ IS 883: 2016 – Code of Practice for Design of Structural Timber in Buildings, Bureau of 
+Indian Standards, New Delhi 
+ IS 3629: 1986: Specification for structural Timber in building, Bureau of Indian 
+Standards, New Delhi 
+ IS 800 – Code of Practice for use of Structural Stee in General Building Construction, 
+Bureau of Indian Standards, New Delhi 
+ National Building Code of India, 1983, Part VI, Structural Design, Bureau of Indian 
+Standards, New Delhi
