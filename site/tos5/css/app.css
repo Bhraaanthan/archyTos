@@ -589,3 +589,76 @@ svg.stage { font-family: var(--f-mono); }
 .brand .bmark { width: 34px; height: 21px; flex: none; color: var(--ink); }
 .brand .bmark .bbar { fill: var(--accent); }
 .brand .b1 { font-weight: 700; letter-spacing: -.03em; }
+
+/* =====================================================================
+   3D (axonometric) drawings + lesson player
+   ===================================================================== */
+:root { --m-steel: #79b6dc; --m-plate: #9aa6f2; --m-plate2: #6fd0c6; --m-bolt: #dfe6f2; --m-weld: #ffb547; --m-timber: #d09a5e; --m-conc: #8f98aa; --m-red: #ff6b81; --m-good: #34d399; --m-gusset: #aab3c5; --m-glass: #38e1ff; --shade: #05080f; --edge: rgba(4, 8, 16, .62); }
+:root[data-theme="light"] { --m-steel: #8cc3e6; --m-plate: #b3bbf6; --m-plate2: #8adbd2; --m-bolt: #f2f5fa; --m-weld: #f6a530; --m-timber: #dca46a; --m-conc: #b8bfcc; --m-red: #f0607a; --m-good: #2fc28a; --m-gusset: #cfd5e1; --m-glass: #0891b2; --shade: #2a3550; --edge: rgba(15, 25, 45, .55); }
+svg.isov { width: 100%; height: 100%; display: block; font-family: var(--f-mono); }
+.isov .f { stroke: var(--edge); stroke-width: .9; stroke-linejoin: round; fill: color-mix(in oklab, var(--mat) calc(var(--b) * 100%), var(--shade)); }
+.isov .m-steel { --mat: var(--m-steel); } .isov .m-plate { --mat: var(--m-plate); } .isov .m-plate2 { --mat: var(--m-plate2); } .isov .m-bolt { --mat: var(--m-bolt); }
+.isov .m-weld { --mat: var(--m-weld); } .isov .m-timber { --mat: var(--m-timber); } .isov .m-conc { --mat: var(--m-conc); } .isov .m-red { --mat: var(--m-red); }
+.isov .m-good { --mat: var(--m-good); } .isov .m-gusset { --mat: var(--m-gusset); }
+.isov .m-glass { --mat: var(--m-glass); fill-opacity: .28; stroke: var(--m-glass); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.isov .m-ghost { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.isov .f.hot { stroke: var(--m-red); stroke-width: 1.6; }
+.isov .i-arr { stroke-width: 2.6; stroke-linecap: round; }
+.isov .i-arr.load { stroke: var(--load); } .isov .i-arr.ten { stroke: var(--ten); } .isov .i-arr.react { stroke: var(--react); } .isov .i-arr.acc { stroke: var(--accent); } .isov .i-arr.good { stroke: var(--good); } .isov .i-arr.comp { stroke: var(--comp); } .isov .i-arr.ink { stroke: var(--muted); stroke-width: 1.4; }
+.imk-load { fill: var(--load); } .imk-ten { fill: var(--ten); } .imk-react { fill: var(--react); } .imk-acc { fill: var(--accent); } .imk-good { fill: var(--good); } .imk-comp { fill: var(--comp); } .imk-ink { fill: var(--muted); }
+.isov .i-line { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.isov .i-line.cut { stroke: var(--bad); stroke-width: 2.6; stroke-dasharray: 7 5; }
+.isov .i-line.acc { stroke: var(--accent); stroke-width: 2.4; }
+.isov .i-line.dim { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.isov .i-line.curve { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.isov .i-line.curve2 { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.isov .i-tag rect { fill: color-mix(in srgb, var(--surface) 92%, transparent); stroke: var(--line2); stroke-width: 1; }
+.isov .i-tag text { font-size: 13.5px; font-weight: 600; fill: var(--ink); }
+.isov .i-tag.acc rect { stroke: var(--accent); } .isov .i-tag.acc text { fill: var(--accent); }
+.isov .i-tag.load rect { stroke: var(--load); } .isov .i-tag.load text { fill: var(--load); }
+.isov .i-tag.ten rect { stroke: var(--ten); } .isov .i-tag.ten text { fill: var(--ten); }
+.isov .i-tag.good rect { stroke: var(--good); } .isov .i-tag.good text { fill: var(--good); }
+.isov .i-tag.react rect { stroke: var(--react); } .isov .i-tag.react text { fill: var(--react); }
+.isov .c-axis { stroke: var(--muted); stroke-width: 1.1; }
+.isov .c-zone { fill: color-mix(in srgb, var(--accent) 8%, transparent); }
+.isov .c-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.isov .c-t { font-size: 13.5px; fill: var(--muted); }
+.isov .c-tb { font-size: 14px; font-weight: 600; fill: var(--ink); }
+
+/* lesson player */
+.lesson { display: grid; gap: 0; margin: 6px 0 12px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%), var(--surface2); }
+.ls-stage { aspect-ratio: 840 / 360; width: 100%; cursor: pointer; }
+.ls-narr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 18px 4px; border-top: 1px solid var(--line); min-height: 5.4em; }
+.ls-n { font: 700 .75rem var(--f-mono); color: var(--accent-ink); background: var(--accent); border-radius: 99px; padding: 3px 9px; margin-top: 4px; box-shadow: 0 0 14px -2px var(--glow); white-space: nowrap; }
+.ls-say { margin: 0; font-size: 1.12rem; line-height: 1.6; font-weight: 500; }
+.ls-say .w { display: inline-block; opacity: 0; transform: translateY(8px); animation: wIn .5s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--d) * 160ms); margin-right: .26em; }
+.ls-say .w.k { color: var(--accent); font-weight: 700; }
+@keyframes wIn { to { opacity: 1; transform: none; } }
+.ls-eq { margin: 8px 18px 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); animation: rise .5s ease both; }
+.ls-eq .eqf { font: 600 1.02rem var(--f-mono); margin: 0 0 8px; color: var(--ink); overflow-x: auto; }
+.ls-eq .eqp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font-size: .92rem; margin: 0; }
+.ls-eq .eqp dt { font: 700 .86rem var(--f-mono); color: var(--accent); white-space: nowrap; }
+.ls-eq .eqp dd { margin: 0; color: var(--ink); }
+.ls-eq .eqw { margin: 10px 0 0; font-size: .92rem; color: var(--muted); padding-top: 8px; border-top: 1px dashed var(--line2); }
+.ls-eq .eqw b { color: var(--load); font-weight: 700; }
+.ls-ctl { display: flex; align-items: center; gap: 8px; padding: 8px 14px 12px; }
+.ls-ctl button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line2); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 12px; flex: none; }
+.ls-ctl button.sp { width: auto; border-radius: 99px; padding: 0 12px; font: 700 .76rem var(--f-mono); }
+.ls-bar { flex: 1; height: 5px; border-radius: 99px; background: var(--line2); overflow: hidden; }
+.ls-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; }
+.ls-dots { display: flex; gap: 5px; }
+.ls-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line2); cursor: pointer; transition: width .3s, background .3s; }
+.ls-dots i.on { width: 22px; background: var(--accent); } .ls-dots i.done { background: color-mix(in srgb, var(--accent) 45%, var(--line2)); }
+.ls-notes { margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: var(--surface); }
+.ls-nk { font: 700 .7rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.ls-notes ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: n; }
+.ls-notes li { counter-increment: n; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 6px; padding: 7px 10px; border-radius: 10px; color: var(--muted); font-size: .94rem; transition: background .4s, color .4s, box-shadow .4s; cursor: pointer; }
+.ls-notes li::before { content: counter(n); font: 700 .75rem var(--f-mono); color: var(--muted); padding-top: 2px; }
+.ls-notes li.on { color: var(--ink); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.ls-notes li.on::before { color: var(--accent); }
+@media (max-width: 760px) { .ls-say { font-size: 1.02rem; } .ls-narr { padding: 12px 14px 4px; } .ls-eq .eqp { grid-template-columns: minmax(0, 1fr); } .ls-eq .eqp dt { margin-top: 4px; } }
+@media (prefers-reduced-motion: reduce) { .ls-say .w { animation: none; opacity: 1; transform: none; } }
+.isov .f.seam { stroke: color-mix(in oklab, var(--mat) calc(var(--b) * 100%), var(--shade)); stroke-width: .7; }
+.isov .fe { fill: none; stroke: var(--edge); stroke-width: .9; stroke-linecap: round; }
+.isov g.m-glass .f.seam { stroke: none; }
+.ls-ctl button.chev { font-size: 22px; line-height: 1; padding-bottom: 3px; }

@@ -50,8 +50,64 @@
     return { pause() { clearInterval(timer); }, resume() { if (!userPaused && !reducedMotion()) start(); else stop(); } };
   }
   function observeDemos(host, sel, keyOf) {
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((e) => { const c = e.target; if (e.isIntersecting) { if (!c._demo) c._demo = mountDemo(c, keyOf(c)); c._demo.resume(); } else if (c._demo) c._demo.pause(); }), { threshold: 0.3 }) : null;
-    $$(sel, host).forEach((c) => { if (!$('.demo', c)) return; if (io) io.observe(c); else c._demo = mountDemo(c, keyOf(c)); });
+    const mount = (c) => ($('.lesson', c) ? mountLesson(c, keyOf(c)) : mountDemo(c, keyOf(c)));
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((e) => { const c = e.target; if (e.isIntersecting) { if (!c._demo) c._demo = mount(c); c._demo.resume(); } else if (c._demo) c._demo.pause(); }), { threshold: 0.25 }) : null;
+    $$(sel, host).forEach((c) => { if (!$('.demo', c) && !$('.lesson', c)) return; if (io) io.observe(c); else c._demo = mount(c); });
+  }
+
+  /* ------------------------------ lesson player ------------------------------
+     One sentence per beat, spoken slowly word by word while the 3-D model
+     moves; the matching exam-note line lights up; formulas get a plain-word card. */
+  const hasLesson = (k) => !!(window.LESSONS && window.LESSONS[k]);
+  const lessonBox = (notes) => `<div class="lesson"><div class="ls-stage" title="Tap for the next sentence"></div>
+      <div class="ls-narr"><span class="ls-n"></span><p class="ls-say" aria-live="polite"></p></div><div class="ls-eqh"></div>
+      <div class="ls-ctl"><button class="ls-prev chev" aria-label="Previous sentence">‹</button><button class="ls-play" aria-label="Pause">❚❚</button><button class="ls-next chev" aria-label="Next sentence">›</button><div class="ls-bar"><i></i></div><span class="ls-dots"></span><button class="sp" title="Speed">1×</button></div></div>
+      ${notes ? '<div class="ls-notes"><p class="ls-nk">Exam notes · the highlighted line matches the sentence above</p><ol></ol></div>' : ''}`;
+  const sayHTML = (s) => { let key = false; return s.split(/\s+/).filter(Boolean).map((w, i) => { let k = key; if (w.startsWith('*')) { k = true; key = true; w = w.slice(1); } const m = w.match(/^(.*?)\*([^*]*)$/); if (m) { w = m[1] + m[2]; key = false; } return `<span class="w${k ? ' k' : ''}" style="--d:${i}">${w}</span>`; }).join(' '); };
+  function mountLesson(card, key) {
+    let L = window.LESSONS[key]; if (typeof L === 'function') L = L();
+    const box = $('.lesson', card), stage = $('.ls-stage', box), say = $('.ls-say', box), num = $('.ls-n', box), eqh = $('.ls-eqh', box), bar = $('.ls-bar i', box), dots = $('.ls-dots', box), playB = $('.ls-play', box), spB = $('.sp', box);
+    const notesOl = $('.ls-notes ol', card);
+    const beats = L.beats, rm = reducedMotion();
+    if (notesOl) { notesOl.innerHTML = L.notes.map((n, k) => `<li data-k="${k}"><span>${n}</span></li>`).join(''); $$('li', notesOl).forEach((li) => li.addEventListener('click', () => { const b = beats.findIndex((x) => x.note === +li.dataset.k); if (b >= 0) go(b, true); })); }
+    dots.innerHTML = beats.map((_, k) => `<i data-k="${k}"></i>`).join('');
+    const SPEEDS = [1, 0.75, 1.25]; let sp = 0;
+    let i = 0, start = 0, playing = !rm, raf = null, visible = false, lastDraw = 0, total = 6000;
+    const MOVE = 2400;
+    const words = (s) => s.split(/\s+/).length;
+    const draw = (now) => { const b = beats[i]; const el = now - start; const t = rm ? 1 : clamp01(el / (MOVE / SPEEDS[sp])); try { stage.innerHTML = window.ISO.subfix(b.draw(window.ISO.ease(t), el / 1000)); } catch (e) { console.error(key, i, e); } };
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    function show() {
+      const b = beats[i];
+      num.textContent = `${i + 1} / ${beats.length}`;
+      say.innerHTML = sayHTML(b.say);
+      eqh.innerHTML = b.eq ? `<div class="ls-eq"><p class="eqf">${b.eq.f}</p><dl class="eqp">${(b.eq.parts || []).map(([s, m]) => `<dt>${s}</dt><dd>${m}</dd>`).join('')}</dl>${b.eq.why ? `<p class="eqw">${b.eq.why}</p>` : ''}</div>` : '';
+      $$('i', dots).forEach((d, k) => { d.className = k < i ? 'done' : k === i ? 'on' : ''; });
+      if (notesOl) $$('li', notesOl).forEach((li) => li.classList.toggle('on', +li.dataset.k === b.note));
+      total = Math.max(MOVE + 1800, words(b.say.replace(/<[^>]+>/g, '')) * 380 + 2600 + (b.eq ? 4000 : 0)) / SPEEDS[sp];
+      start = performance.now(); lastDraw = 0; draw(start);
+    }
+    function go(k, user) { i = (k + beats.length) % beats.length; if (user && !rm) { playing = true; playB.textContent = '❚❚'; } show(); loop(); }
+    function loop() {
+      cancelAnimationFrame(raf);
+      if (!visible) return;
+      raf = requestAnimationFrame((now) => {
+        const el = now - start;
+        if (!rm && el < MOVE / SPEEDS[sp] + 60 && now - lastDraw > 32) { draw(now); lastDraw = now; }
+        bar.style.width = `${Math.min(100, el / total * 100)}%`;
+        if (playing && el >= total) { if (i < beats.length - 1) { i++; show(); } else { playing = false; playB.textContent = '↻'; playB.setAttribute('aria-label', 'Replay'); } }
+        loop();
+      });
+    }
+    $('.ls-prev', box).addEventListener('click', () => go(i - 1, true));
+    $('.ls-next', box).addEventListener('click', () => go(i + 1, true));
+    stage.addEventListener('click', () => go(i + 1, true));
+    playB.addEventListener('click', () => { if (playB.textContent === '↻') { go(0, true); return; } playing = !playing; playB.textContent = playing ? '❚❚' : '▶'; playB.setAttribute('aria-label', playing ? 'Pause' : 'Play'); if (playing) { start = performance.now() - 0; } });
+    spB.addEventListener('click', () => { sp = (sp + 1) % SPEEDS.length; spB.textContent = SPEEDS[sp] + '×'; show(); });
+    $$('i', dots).forEach((d) => d.addEventListener('click', () => go(+d.dataset.k, true)));
+    if (rm) { playB.textContent = '▶'; }
+    show();
+    return { pause() { visible = false; cancelAnimationFrame(raf); }, resume() { visible = true; loop(); }, go };
   }
 
   /* ------------------------------ HOME ------------------------------ */
@@ -71,7 +127,7 @@
           <div class="cta"><a class="btn primary big" href="#m1">Start with Module 1 →</a><button class="btn ghost big" data-tour>Show me around</button></div>
           <p class="small muted codes-line">Codes used exactly as permitted in the exam hall: <a href="#codes">IS 800:2007 · SP 6(1):1964 · IS 883:1994</a></p>
         </div>
-        <div class="hh-viz"><div class="hero-card">${demoBox()}</div></div>
+        <div class="hh-viz"><div class="hero-card">${hasLesson('boltfail') ? lessonBox(false) : demoBox()}</div></div>
       </section>
       <section>
         <h2 class="sec-h">Choose a module</h2>
@@ -85,7 +141,7 @@
       </section>`;
     $$('a[data-gen]', view()).forEach((a) => a.addEventListener('click', () => { pending = { gen: a.dataset.gen, preset: null }; }));
     $('[data-tour]', view()).addEventListener('click', startTour);
-    const hc = $('.hero-card', view()); hc._demo = mountDemo(hc, 'boltfail'); hc._demo.resume();
+    const hc = $('.hero-card', view()); hc._demo = $('.lesson', hc) ? mountLesson(hc, 'boltfail') : mountDemo(hc, 'boltfail'); hc._demo.resume();
   }
 
   /* ------------------------------ MODULE ------------------------------ */
@@ -105,9 +161,9 @@
     body.innerHTML = `<div class="learn">${M.theory.map((s, i) => `
       <article class="tcard" data-demo="${s.demo || ''}">
         <h2><span class="idx">${M.n}.${i + 1}</span>${s.h}</h2>
-        ${s.demo ? demoBox() : ''}
+        ${s.demo ? (hasLesson(s.demo) ? lessonBox(true) : demoBox()) : ''}
         ${s.kid ? `<p class="simple">${s.kid}</p>` : ''}
-        <details class="exam"><summary>Exam notes, code clauses & formulas</summary><div class="tbody">${s.body}</div></details>
+        <details class="exam"><summary>Full exam notes, code clauses & tables</summary><div class="tbody">${s.body}</div></details>
       </article>`).join('')}
       <div class="next-row"><a class="btn" href="#m${M.n}-lab">Try it in the lab</a><a class="btn primary" href="#m${M.n}-practice">Practise KTU questions</a><a class="btn" href="#m${M.n}-parta">Theory questions</a></div></div>`;
     observeDemos(body, '.tcard', (c) => c.dataset.demo);
@@ -119,7 +175,7 @@
       <article class="tcard pa" data-i="${i}" data-demo="${q.viz}">
         <p class="eyebrow">${q.src} · 4 marks</p>
         <h3>${q.q}</h3>
-        ${demoBox()}
+        ${hasLesson(q.viz) ? lessonBox(true) : demoBox()}
         <label class="sr" for="pa${M.n}-${i}">Your answer</label>
         <textarea id="pa${M.n}-${i}" rows="4" placeholder="Write your answer as you would in the exam (with a sketch on paper). Then reveal the model answer."></textarea>
         <div class="row wrap"><button class="btn" data-act="reveal">Reveal model answer</button><span class="kw muted small"></span></div>

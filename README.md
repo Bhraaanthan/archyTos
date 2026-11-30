@@ -19,10 +19,10 @@ Open http://localhost:8000.
 
 ## TOS 05 (AET301) — what is inside
 
-- **Learn** — 33 theory cards, each with an animated SVG (bolts shearing, plates tearing, blocks tearing out, columns buckling, beams twisting, flitched sections transforming) plus exam notes with IS clause numbers.
+- **Learn** — 33 theory cards, each taught by a 3-D lesson (`js/iso.js` axonometric renderer, `js/lessons.js`): one plain-language sentence at a time, revealed word by word while the model moves (bolts shearing, plates tearing, blocks tearing out, columns buckling, beams twisting, flitched sections transforming). The matching exam-note line lights up as each sentence plays, and every formula has a card saying where it comes from and what each symbol means in everyday words.
 - **Lab** — five interactive labs with guided missions: bolt value, angle tie failure modes, column buckling curves, beam design checks, timber column classes.
 - **Practise** — 17 question generators covering every numerical family in the six AET301 papers (Dec 2023 – May 2026). Load the exact past-paper numbers or fresh random numbers; *Show me how* opens an animated step-by-step solution with the reason for every step. Wrong answers are diagnosed (missing 1.5 load factor, √3, 0.7 throat, γ<sub>m</sub>, units …).
-- **Theory questions** — every Part A question asked so far, each with its own animation (the sketch to draw) and a model answer.
+- **Theory questions** — every Part A question asked so far, each with its own 3-D lesson (the sketch to draw), synced notes and a model answer.
 - **Past papers** — all six papers mapped by question family, with one-tap *Solve* for every numerical.
 - **Mock exam** — KTU pattern (5 × 4 + 5 × 8 = 60 marks, 3 h), auto-marked Part B.
 - **Codes** — every constant and table value the app uses, with its source and clause.
