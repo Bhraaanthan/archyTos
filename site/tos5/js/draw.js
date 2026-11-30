@@ -21,7 +21,8 @@
   const ar = (x1, y1, x2, y2, k = 'load', cls = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="arr a-${k} ${cls}" marker-end="url(#m-${k})"/>`;
   const dim = (x1, y1, x2, y2, lab, off = 0, cls = '') => {
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, vert = Math.abs(x2 - x1) < Math.abs(y2 - y1);
-    return `<g class="dimg ${cls}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="dimline" marker-start="url(#m-dim)" marker-end="url(#m-dim)"/>${tx(vert ? mx - 6 + off : mx, vert ? my + 4 : my - 6 + off, lab, 'dimt', vert ? 'end' : 'middle')}</g>`;
+    const lx = mx - 7 + off;
+    return `<g class="dimg ${cls}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="dimline" marker-start="url(#m-dim)" marker-end="url(#m-dim)"/>${vert ? tx(lx, my, lab, 'dimt', 'middle', `transform="rotate(-90 ${lx} ${my})"`) : tx(mx, my - 6 + off, lab, 'dimt')}</g>`;
   };
   const tag = (x, y, s, cls = '') => { const w = Math.max(40, s.replace(/<[^>]+>/g, '').length * 9.4 + 22); return `<g class="tagg a-in ${cls}"><rect x="${x - w / 2}" y="${y - 17}" width="${w}" height="30" rx="9" class="tagbg"/>${tx(x, y + 4, s, 'tagt')}</g>`; };
   const anim = (attr, vals, dur = 2.4, extra = '') => reduced() ? '' : `<animate attributeName="${attr}" values="${vals}" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines="${vals.split(';').slice(1).map(() => '.45 0 .55 1').join(';')}" ${extra}/>`;
@@ -52,7 +53,7 @@
       g += `<g class="a-in" style="animation-delay:${idx * 0.05}s">${bolt(x, y, r, v.hl === 'bearing' ? 'hot' : '')}${v.count ? tx(x, y - r - 4, idx, 'tiny') : ''}${v.hl === 'bearing' ? `<path d="M${x + r} ${y - r} a${r} ${r} 0 0 1 0 ${2 * r}" class="crush a-pulse"/>` : ''}</g>`;
     }
     if (v.hl === 'net') { const xn = xo1 + s.e * k; g += `<line x1="${xn}" y1="${y0 - 14}" x2="${xn}" y2="${y0 + hb + 14}" class="cutline a-draw" pathLength="1"/>${tx(xn, y0 + hb + 30, 'net section through first row', 'lbl ten-t')}`; }
-    if (v.dims) { g += dim(xo1, y0 + hb + 16, xo1 + s.e * k, y0 + hb + 16, `e=${s.e}`); if (s.rows > 1) g += dim(xo1 + s.e * k, y0 + hb + 16, xo1 + (s.e + s.p) * k, y0 + hb + 16, `p=${s.p}`); g += dim(30, y0, 30, y0 + hb, `${s.b}`); }
+    if (v.dims) { g += dim(xo1, y0 + hb + 16, xo1 + s.e * k, y0 + hb + 16, `e=${s.e}`); if (s.rows > 1) g += dim(xo1 + s.e * k, y0 + hb + 16, xo1 + (s.e + s.p) * k, y0 + hb + 16, `p=${s.p}`, 24); g += dim(30, y0, 30, y0 + hb, `${s.b}`); }
     g += ar(110, cy, 46, cy, 'load') + ar(470, cy, 536, cy, 'load') + tx(70, cy - 10, `${f(s.P, 0)} kN`, 'lbl load-t') + tx(505, cy - 10, `${f(s.P, 0)} kN`, 'lbl load-t');
     // section at right
     const sx = 620, sw = 190, t1 = Math.max(10, s.t1 * 1.6), t2 = Math.max(10, s.t2 * 1.6), sy = 150;
@@ -60,7 +61,7 @@
     const slide2 = v.hl === 'shear' ? animT('0 0;7 0;0 0', 2.2) : '';
     g += `<g><rect x="${sx}" y="${sy - t1}" width="${sw * .7}" height="${t1}" class="plate p1">${slide}</rect><rect x="${sx + sw * .3}" y="${sy}" width="${sw * .7}" height="${t2}" class="plate p2">${slide2}</rect>`;
     g += `<rect x="${sx + sw / 2 - 6}" y="${sy - t1 - 10}" width="12" height="${t1 + t2 + 20}" class="boltshank ${v.hl === 'shear' ? 'hot' : ''}"/>`;
-    if (v.hl === 'shear') g += `<line x1="${sx - 6}" y1="${sy}" x2="${sx + sw + 6}" y2="${sy}" class="shearplane a-pulse"/>${tx(sx + sw / 2, sy + t2 + 34, 'one shear plane → single shear', 'lbl acc-t')}`;
+    if (v.hl === 'shear') g += `<line x1="${sx - 6}" y1="${sy}" x2="${sx + sw + 6}" y2="${sy}" class="shearplane a-pulse"/>${tx(sx + sw / 2, sy + t2 + 34, 'single shear', 'lbl acc-t')}`;
     g += tx(sx + sw / 2, sy - t1 - 22, 'section', 'dimt') + '</g>';
     return g;
   };
@@ -84,7 +85,7 @@
     const L1 = Math.min(380, s.L1 * k * 0.9 + 20), L2 = Math.min(380, s.L2 * k * 0.9 + 20);
     let g = `<path d="M${xEnd - 40} 30 L${xEnd + 230} 60 L${xEnd + 230} 240 L${xEnd - 40} 270 z" class="plate gusset"/>` + tx(xEnd + 150, 52, 'gusset', 'dimt');
     g += `<rect x="40" y="${y0}" width="${xEnd + 60 - 40}" height="${aw}" class="plate p1"/>`;
-    if (!s.flat) g += `<line x1="40" y1="${y0 + s.t * k}" x2="${xEnd + 60}" y2="${y0 + s.t * k}" class="ink thin dash"/>` + tx(48, y0 + 17, 'heel edge', 'tiny', 'start') + tx(48, y0 + aw - 7, 'toe edge', 'tiny', 'start');
+    if (!s.flat) g += `<line x1="40" y1="${y0 + s.t * k}" x2="${xEnd + 60}" y2="${y0 + s.t * k}" class="ink thin dash"/>` + tx(232, y0 + 17, 'heel edge', 'tiny', 'start') + tx(232, y0 + aw - 7, 'toe edge', 'tiny', 'start');
     const wcls = v.welds ? 'weldbead a-draw' : 'weldbead faint';
     const yH = y0, yT = y0 + aw;
     g += `<line x1="${xEnd + 60 - L1}" y1="${yH}" x2="${xEnd + 60}" y2="${yH}" class="${wcls}" pathLength="1"/>`;
@@ -99,8 +100,8 @@
     if (v.size || v.throat) {
       const bx = 690, by = 250, sz = 60;
       g += `<g class="a-in"><rect x="${bx - 70}" y="${by}" width="140" height="18" class="plate gusset"/><rect x="${bx - 70}" y="${by - 18}" width="70" height="18" class="plate p1"/><path d="M${bx} ${by} L${bx} ${by - sz} L${bx + sz} ${by} z" class="weldfill"/>`;
-      if (v.throat) g += `<line x1="${bx}" y1="${by}" x2="${bx + sz / 2}" y2="${by - sz / 2}" class="throat a-draw" pathLength="1"/>` + tx(bx + sz / 2 + 8, by - sz / 2 - 4, `throat 0.7s = ${f(0.7 * s.s, 2)}`, 'lbl acc-t', 'start');
-      g += tx(bx + sz / 2, by + 34, `s = ${f(s.s, 1)} mm`, 'lbl') + '</g>';
+      if (v.throat) g += `<line x1="${bx}" y1="${by}" x2="${bx + sz / 2}" y2="${by - sz / 2}" class="throat a-draw" pathLength="1"/>`;
+      g += tx(bx, by + 34, v.throat ? `s = ${f(s.s, 1)}, throat = ${f(0.7 * s.s, 2)} mm` : `s = ${f(s.s, 1)} mm`, 'lbl acc-t') + '</g>';
     }
     return g;
   };
@@ -166,8 +167,8 @@
     if (v.load) g += tag(x, 286, `P<tspan baseline-shift="sub" font-size="10">d</tspan> = A × f<tspan baseline-shift="sub" font-size="10">cd</tspan>`);
     // section
     const sc = s.sec, kk = 0.42, cx = 600, cy = 150;
-    g += `<g class="a-in">${isec(cx, cy, sc.D * kk, sc.B * kk, Math.max(4, sc.tf * kk), Math.max(3, sc.tw * kk))}<line x1="${cx - sc.B * kk / 2 - 30}" y1="${cy}" x2="${cx + sc.B * kk / 2 + 30}" y2="${cy}" class="axisl"/><line x1="${cx}" y1="${cy - sc.D * kk / 2 - 24}" x2="${cx}" y2="${cy + sc.D * kk / 2 + 24}" class="axisl"/>${tx(cx + sc.B * kk / 2 + 40, cy + 4, 'z', 'dimt', 'start')}${tx(cx + 6, cy - sc.D * kk / 2 - 28, 'y', 'dimt', 'start')}${tx(cx, cy + sc.D * kk / 2 + 44, `${sc.name}${sc.w ? ' @ ' + sc.w : ''}`, 'name')}</g>`;
-    if (v.buckle) g += tx(cx, 22, 'buckles about y-y (the weak axis)', 'lbl ten-t');
+    g += `<g class="a-in">${isec(cx, cy, sc.D * kk, sc.B * kk, Math.max(4, sc.tf * kk), Math.max(3, sc.tw * kk))}<line x1="${cx - sc.B * kk / 2 - 30}" y1="${cy}" x2="${cx + sc.B * kk / 2 + 30}" y2="${cy}" class="axisl"/><line x1="${cx}" y1="${cy - sc.D * kk / 2 - 24}" x2="${cx}" y2="${cy + sc.D * kk / 2 + 24}" class="axisl"/>${tx(cx + sc.B * kk / 2 + 40, cy + 4, 'z', 'dimt', 'start')}${tx(cx + 8, cy - sc.D * kk / 2 - 12, 'y', 'dimt', 'start')}${tx(cx, cy + sc.D * kk / 2 + 44, `${sc.name}${sc.w ? ' @ ' + sc.w : ''}`, 'name')}</g>`;
+    if (v.buckle) g += tx(cx, 18, 'buckles about y-y (the weak axis)', 'lbl ten-t');
     return g;
   };
   SC.strut = (s, v) => {
@@ -198,7 +199,7 @@
     if (v.weld) g += `<path d="M${ex - 60} ${base} l-9 0 l9 -9 z M${ex + 60} ${base} l9 0 l-9 -9 z" class="weldfill a-pulse"/>` + tx(ex - 72, base - 12, 'fillet weld all round', 'lbl acc-t', 'end');
     if (v.pressure) for (let i = 0; i <= 10; i++) { const x = ex - pw / 2 + 8 + i * (pw - 16) / 10; g += ar(x, base + ts + 30, x, base + ts + 4, 'react', 'a-pulse'); }
     if (v.elev || v.pressure) g += tx(ex + pw / 2 - 30, base + ts + 62, `w = P/(LB)`, 'lbl react-t');
-    if (v.elev) g += tx(ex + pw / 2 + 6, base + ts - 2, `t<tspan baseline-shift="sub" font-size="10">s</tspan> = ${s.ts} mm`, 'lbl acc-t', 'start');
+    if (v.elev) g += tx(ex + pw / 2, base - 10, `t<tspan baseline-shift="sub" font-size="10">s</tspan> = ${s.ts} mm`, 'lbl acc-t', 'end');
     g += ar(ex, 8, ex, 38, 'load') + tx(ex + 12, 20, 'P', 'lbl load-t', 'start');
     return g;
   };
@@ -214,12 +215,12 @@
     if (v.bmd) { let d = `M${x1} 220`; for (let i = 0; i <= 30; i++) { const t = i / 30; d += ` L${(x1 + (x2 - x1) * t).toFixed(1)} ${(220 + 56 * 4 * t * (1 - t)).toFixed(1)}`; } d += ` L${x2} 220 z`; g += `<path d="${d}" class="bmdfill a-in"/>` + tx((x1 + x2) / 2, 268, 'M<tspan baseline-shift="sub" font-size="9">max</tspan> = wL²/8 at mid-span', 'lbl acc-t'); }
     if (v.sfd) g += `<path d="M${x1} 240 L${x1} 205 L${x2} 275 L${x2} 240 z" class="sfdfill a-in"/>` + tx(x1 + 6, 198, 'V = wL/2', 'lbl react-t', 'start');
     if (v.web) {
-      const bx = x1 + 4; g += `<g class="a-in"><rect x="${bx - 24}" y="${y + 10}" width="48" height="10" class="plate base"/><path d="M${bx - 24} ${y + 10} L${bx - 24 - 22} ${y - 10} M${bx + 24} ${y + 10} L${bx + 24 + 22} ${y - 10}" class="disp"/></g>` + tx(bx + 70, y + 48, 'b₁ = ' + (s.b1 || '—') + ' mm: web checked here', 'lbl ten-t', 'start');
+      const bx = x1 + 4; g += `<g class="a-in"><rect x="${bx - 24}" y="${y + 10}" width="48" height="10" class="plate base"/><path d="M${bx - 24} ${y + 10} L${bx - 24 - 22} ${y - 10} M${bx + 24} ${y + 10} L${bx + 24 + 22} ${y - 10}" class="disp"/></g>` + tx(bx + 70, y + 96, 'b₁ = ' + (s.b1 || '—') + ' mm: web checked here', 'lbl ten-t', 'start');
     }
     // section
     const sc = s.sec, kk = Math.min(0.42, 170 / sc.D), cx = 700, cy = 150;
     g += `<g class="a-in">${isec(cx, cy, sc.D * kk, sc.B * kk * 1.3, Math.max(4, sc.tf * kk * 1.3), Math.max(3, sc.tw * kk * 1.3))}${tx(cx, cy + sc.D * kk / 2 + 22, sc.name, 'name')}</g>`;
-    if (v.stress) { const hh = sc.D * kk / 2; g += `<path d="M${cx + 70} ${cy - hh} h40 v${hh} h-80 v${hh} h40 z" class="stressblock a-in"/>` + `<line x1="${cx + 70}" y1="${cy - hh - 6}" x2="${cx + 70}" y2="${cy + hh + 6}" class="ink thin"/>` + tx(cx + 114, cy - hh + 14, 'C', 'tiny', 'start') + tx(cx + 114, cy + hh - 4, 'T', 'tiny', 'start') + tx(cx + 70, cy - hh - 12, 'f<tspan baseline-shift="sub" font-size="9">y</tspan> block', 'dimt'); }
+    if (v.stress) { const hh = sc.D * kk / 2; g += `<path d="M${cx + 70} ${cy - hh} h40 v${hh} h-80 v${hh} h40 z" class="stressblock a-in"/>` + `<line x1="${cx + 70}" y1="${cy - hh - 6}" x2="${cx + 70}" y2="${cy + hh + 6}" class="ink thin"/>` + tx(cx + 64, cy - hh + 14, 'C', 'tiny', 'end') + tx(cx + 76, cy + hh - 4, 'T', 'tiny', 'start') + tx(cx + 70, cy - hh - 12, 'f<tspan baseline-shift="sub" font-size="9">y</tspan> block', 'dimt'); }
     if (v.section) g += tag(cx, 34, `Z<tspan baseline-shift="sub" font-size="10">p</tspan> = ${f(sc.Zp / 1000, 1)}×10³ mm³`);
     return g;
   };
@@ -236,7 +237,7 @@
     g += dim(x1 - 14, y + 120, x2 + 14, y + 120, `L<tspan baseline-shift="sub" font-size="9">e</tspan> = ${f(s.Le, 2)} m`);
     const cx = 710, cy = 150, kk = Math.min(0.35, 200 / s.D);
     g += `<g class="a-in"><rect x="${cx - s.b * kk / 2}" y="${cy - s.D * kk / 2}" width="${s.b * kk}" height="${s.D * kk}" fill="url(#grain)" class="timber"/>${tx(cx, cy + s.D * kk / 2 + 20, `${s.b} × ${s.D} mm`, 'name')}${tx(cx, cy - s.D * kk / 2 - 10, s.species, 'dimt')}</g>`;
-    if (v.stress) { const hh = s.D * kk / 2; g += `<path d="M${cx + 60} ${cy - hh} l30 0 L${cx + 60} ${cy} l-30 ${hh} L${cx + 60} ${cy + hh} z" class="stressblock a-in"/>` + tx(cx + 96, cy - hh + 10, 'f = M/Z', 'tiny', 'start'); }
+    if (v.stress) { const hh = s.D * kk / 2; g += `<path d="M${cx + 60} ${cy - hh} l30 0 L${cx + 60} ${cy} l-30 ${hh} L${cx + 60} ${cy + hh} z" class="stressblock a-in"/>` + tx(cx + 75, cy - hh - 8, 'f = M/Z', 'tiny'); }
     return g;
   };
   SC.tcol = (s, v) => {
@@ -249,14 +250,14 @@
     const X = (sd) => cx0 + cw * sd / sdMax, Y = (q) => cy0 - ch * q / (s.fcp * 1.05);
     g += `<line x1="${cx0}" y1="${cy0}" x2="${cx0 + cw}" y2="${cy0}" class="axisl"/><line x1="${cx0}" y1="${cy0}" x2="${cx0}" y2="${cy0 - ch - 10}" class="axisl"/>` + tx(cx0 + cw, cy0 + 18, 'S/d', 'dimt', 'end') + tx(cx0 - 6, cy0 - ch, 'f<tspan baseline-shift="sub" font-size="9">c</tspan>', 'dimt', 'end');
     g += `<rect x="${X(0)}" y="${cy0 - ch - 10}" width="${X(11) - X(0)}" height="${ch + 10}" class="zone-a"/><rect x="${X(11)}" y="${cy0 - ch - 10}" width="${X(Math.min(s.K8, 50)) - X(11)}" height="${ch + 10}" class="zone-b"/><rect x="${X(Math.min(s.K8, 50))}" y="${cy0 - ch - 10}" width="${X(50) - X(Math.min(s.K8, 50))}" height="${ch + 10}" class="zone-c"/>`;
-    g += tx((X(0) + X(11)) / 2, cy0 - ch + 8, 'short', 'tiny') + tx((X(11) + X(s.K8)) / 2, cy0 - ch + 8, 'intermediate', 'tiny') + tx((X(s.K8) + X(50)) / 2, cy0 - ch + 8, 'long', 'tiny');
+    g += tx((X(0) + X(11)) / 2, cy0 - 8, 'short', 'tiny') + tx((X(11) + X(s.K8)) / 2, cy0 - 8, 'intermediate', 'tiny') + tx((X(s.K8) + X(50)) / 2, cy0 - 8, 'long', 'tiny');
     const K8b = s.K8 * 0.702 / 0.584;
     const fc2 = (sd) => sd <= 11 ? s.fcp : sd <= K8b ? s.fcp * (1 - (1 / 3) * (sd / K8b) ** 4) : 0.329 * s.E / (sd * sd);
     let d = '', d2 = ''; for (let i = 0; i <= 120; i++) { const sd = 0.5 + i * 49.5 / 120; d += (i ? ' L' : 'M') + X(sd).toFixed(1) + ' ' + Y(fc(sd)).toFixed(1); d2 += (i ? ' L' : 'M') + X(sd).toFixed(1) + ' ' + Y(fc2(sd)).toFixed(1); }
     g += `<path d="${d2}" class="ghostcurve"/><path d="${d}" class="defl a-draw" pathLength="1"/>`;
-    g += tx(cx0 + cw - 4, cy0 - ch + 30, 'solid: K₈ = 0.584√(E/f<tspan baseline-shift="sub" font-size="9">c∥</tspan>) (IS 883:1994 as printed)', 'tiny', 'end') + tx(cx0 + cw - 4, cy0 - ch + 48, 'dashed: K₈ = 0.702√(E/f<tspan baseline-shift="sub" font-size="9">c∥</tspan>) (textbooks, continuous)', 'tiny', 'end');
+    g += tx(cx0 + cw, 16, 'solid: K₈ = 0.584√(E/f<tspan baseline-shift="sub" font-size="9">c∥</tspan>), IS 883:1994 as printed', 'tiny', 'end') + tx(cx0 + cw, 38, 'dashed: K₈ = 0.702√(E/f<tspan baseline-shift="sub" font-size="9">c∥</tspan>), textbooks', 'tiny', 'end');
     g += tx(X(11), cy0 + 16, '11', 'tiny') + tx(X(s.K8), cy0 + 16, `K₈ = ${f(s.K8, 1)}`, 'tiny');
-    if (v.chart || v.load) g += `<circle cx="${X(s.sd)}" cy="${Y(fc(s.sd))}" r="7" class="dotpt a-pulse"/>` + tx(X(s.sd) + 12, Y(fc(s.sd)) - 10, `S/d = ${f(s.sd, 1)}, f<tspan baseline-shift="sub" font-size="9">c</tspan> = ${f(fc(s.sd), 2)}`, 'lbl acc-t', 'start');
+    if (v.chart || v.load) g += `<circle cx="${X(s.sd)}" cy="${Y(fc(s.sd))}" r="7" class="dotpt a-pulse"/>` + tx(X(s.sd) + (X(s.sd) > 560 ? -12 : 12), Y(fc(s.sd)) + 26, `S/d = ${f(s.sd, 1)}, f<tspan baseline-shift="sub" font-size="9">c</tspan> = ${f(fc(s.sd), 2)}`, 'lbl acc-t', X(s.sd) > 560 ? 'end' : 'start');
     return g;
   };
   SC.flitch = (s, v) => {
@@ -298,13 +299,20 @@
     fr('Factory made and bolted on site: fast to build, easy to alter, dismantle and recycle.', () => `${[0, 1, 2].map((i) => `<g class="a-in" style="animation-delay:${i * .3}s">${I(240 + i * 180, 160, 120, 70, 10, 6)}${bolt(240 + i * 180 + 50, 110, 7)}</g>`).join('')}${tag(420, 40, 'prefabricated → speed')}${tx(420, 270, 'Limits: corrosion (paint), fire (protection), buckling of slender parts', 'lbl ten-t')}`),
   ] });
   D.ss = () => {
-    const X = (e) => 90 + e * 30, Y = (sg) => 260 - sg * 0.5;
-    const pts = [[0, 0], [1.2, 240], [1.25, 262], [1.5, 250], [6, 250], [11, 330], [16, 410], [20, 360], [21.5, 320]];
-    const path = pts.map(([e, sg], i) => (i ? 'L' : 'M') + X(e) + ' ' + Y(sg)).join(' ');
-    const lab = [['A proportional limit', 1.1, 230, 'start', 40, 0], ['C upper yield', 1.25, 262, 'start', 16, -14], ['D lower yield f<tspan baseline-shift="sub" font-size="9">y</tspan> = 250', 3, 250, 'middle', 0, 18], ['F ultimate f<tspan baseline-shift="sub" font-size="9">u</tspan> = 410', 16, 410, 'middle', 0, -12], ['G fracture', 21.5, 320, 'start', 8, 20]];
+    // strain axis not to scale: the elastic part is stretched so every point can be seen
+    const P = { O: [90, 260], A: [146, 138], B: [152, 127], C: [166, 110], D: [178, 122], E: [330, 122], F: [560, 34], G: [722, 104] };
+    const curve = `M${P.O} L${P.A} L${P.B} L${P.C} L${P.D} L${P.E} C400 122 470 40 ${P.F} C620 30 680 70 ${P.G}`.replace(/,/g, ' ');
+    const axes = `<line x1="90" y1="260" x2="800" y2="260" class="axisl"/><line x1="90" y1="260" x2="90" y2="16" class="axisl"/>${tx(800, 284, 'strain ε (not to scale)', 'dimt', 'end')}${tx(84, 24, 'stress', 'dimt', 'end')}`;
+    const lab = [
+      ['A', 'A  proportional limit', 236, 190, 'start'], ['B', 'B  elastic limit', 236, 216, 'start'],
+      ['C', 'C  upper yield point', 212, 70, 'start'], ['D', 'D  lower yield point, f<tspan baseline-shift="sub" font-size="10">y</tspan> = 250', 212, 98, 'start'],
+      ['E', 'E  strain hardening begins', 340, 160, 'start'], ['F', 'F  ultimate stress, f<tspan baseline-shift="sub" font-size="10">u</tspan> = 410', 560, 18, 'middle'],
+      ['G', 'G  fracture', 732, 112, 'start'],
+    ];
+    const leader = (k, lx, ly) => { const [x, y] = P[k]; return `<line x1="${x}" y1="${y}" x2="${lx - 4}" y2="${ly - 5}" class="leader"/>`; };
     return { frames: [
-      fr('Pull a mild steel bar and plot stress against strain.', () => `<line x1="90" y1="260" x2="790" y2="260" class="axisl"/><line x1="90" y1="260" x2="90" y2="20" class="axisl"/>${tx(790, 280, 'strain ε', 'dimt', 'end')}${tx(84, 26, 'stress', 'dimt', 'end')}<path d="${path}" class="sscurve a-draw" pathLength="1"/>`),
-      fr('Elastic line (slope E = 2×10⁵ N/mm²), yield points, a long yield plateau, strain hardening up to f<sub>u</sub>, then necking and fracture.', () => `<line x1="90" y1="260" x2="790" y2="260" class="axisl"/><line x1="90" y1="260" x2="90" y2="20" class="axisl"/><path d="${path}" class="sscurve"/>${lab.map(([t, e, sg, a, dx, dy], i) => `<g class="a-in" style="animation-delay:${i * .25}s"><circle cx="${X(e)}" cy="${Y(sg)}" r="5" class="dotpt"/>${tx(X(e) + dx, Y(sg) + dy - 8, t, 'lbl', a)}</g>`).join('')}${tx((X(1.5) + X(6)) / 2, Y(250) + 30, 'yield plateau', 'tiny')}${tx(X(11), Y(330) + 26, 'strain hardening', 'tiny')}${tx(X(18.5), Y(380) + 34, 'necking', 'tiny')}`),
+      fr('Pull a mild steel bar and plot stress against strain.', () => `${axes}<path d="${curve}" class="sscurve a-draw" pathLength="1"/>`),
+      fr('Elastic line (slope E = 2×10⁵ N/mm²), yield points, a long yield plateau, strain hardening up to f<sub>u</sub>, then necking and fracture.', () => `${axes}<path d="${curve}" class="sscurve"/>${tx(254, 140, 'yield plateau', 'tiny')}${tx(530, 120, 'strain hardening', 'tiny')}${tx(690, 62, 'necking', 'tiny')}<rect x="90" y="122" width="88" height="138" class="zone-el"/>${tx(136, 250, 'elastic', 'tiny')}${lab.map(([k, t, lx, ly, a], i) => `<g class="a-in" style="animation-delay:${i * .22}s">${k === 'F' || k === 'G' ? '' : leader(k, lx, ly)}<circle cx="${P[k][0]}" cy="${P[k][1]}" r="5" class="dotpt"/>${tx(lx, ly, t, 'lbl', a)}</g>`).join('')}`),
     ] };
   };
   D.sections = () => ({ frames: [fr('Standard hot-rolled sections from SP 6.', () => `${I(120, 150, 150, 70, 10, 6)}${tx(120, 250, 'ISMB (beam)', 'lbl')}${I(300, 150, 140, 130, 11, 7)}${tx(300, 250, 'ISHB (column)', 'lbl')}<path d="M440 80 h60 v12 h-46 v116 h46 v12 h-60 z" class="steel a-in"/>${tx(470, 250, 'ISMC (channel)', 'lbl')}${angleSec(600, 210, 110, 110, 12)}${tx(650, 250, 'ISA (angle)', 'lbl')}`)] });
@@ -316,7 +324,7 @@
     fr('Black (unfinished) bolt in a 2 mm oversize hole: load passes by <b>bearing</b> on the shank and <b>shear</b> across it.', () => `<rect x="250" y="110" width="340" height="40" class="plate p1"/><rect x="250" y="150" width="340" height="40" class="plate p2"/><rect x="408" y="92" width="24" height="116" class="boltshank"/><rect x="392" y="80" width="56" height="14" class="bolthead"/><rect x="392" y="206" width="56" height="12" class="bolthead"/>${ar(330, 130, 260, 130, 'load')}${ar(510, 170, 580, 170, 'load')}${tag(420, 260, 'bearing type (grade 4.6)')}`),
     fr('HSFG bolt tightened to a high tension: the plates are clamped so hard that <b>friction</b> carries the load — no slip.', () => `<rect x="250" y="110" width="340" height="40" class="plate p1"/><rect x="250" y="150" width="340" height="40" class="plate p2"/><rect x="408" y="92" width="24" height="116" class="boltshank hot"/><rect x="392" y="80" width="56" height="14" class="bolthead"/><rect x="392" y="206" width="56" height="12" class="bolthead"/>${ar(420, 60, 420, 84, 'react')}${ar(420, 250, 420, 222, 'react')}<line x1="260" y1="150" x2="580" y2="150" class="shearplane a-pulse"/>${tag(420, 270, 'friction grip (8.8, 10.9)')}`),
   ] });
-  D.terms = () => ({ frames: [fr('Pitch p along the force, gauge g across it, end distance e to the end, edge distance to the side edge.', () => { let g = '<rect x="140" y="60" width="560" height="180" class="plate p1"/>'; [0, 1, 2].forEach((j) => [0, 1].forEach((i) => { g += bolt(560 - j * 120, 110 + i * 80, 11); })); g += dim(560, 260, 680, 260, '') + tx(620, 280, 'end distance', 'lbl acc-t') + dim(320, 40, 440, 40, '') + tx(380, 30, 'pitch p', 'lbl acc-t') + dim(110, 110, 110, 190, '') + tx(100, 155, 'gauge g', 'lbl acc-t', 'end') + dim(740, 60, 740, 110, '') + tx(752, 90, 'edge distance', 'lbl acc-t', 'start') + `<line x1="560" y1="110" x2="700" y2="110" class="ink thin dash"/>` + ar(770, 150, 830, 150, 'load'); return g; })] });
+  D.terms = () => ({ frames: [fr('Pitch p along the force, gauge g across it, end distance e to the end, edge distance to the side edge.', () => { let g = '<rect x="140" y="60" width="560" height="180" class="plate p1"/>'; [0, 1, 2].forEach((j) => [0, 1].forEach((i) => { g += bolt(560 - j * 120, 110 + i * 80, 11); })); g += dim(560, 260, 680, 260, '') + tx(620, 280, 'end distance', 'lbl acc-t') + dim(320, 40, 440, 40, '') + tx(380, 30, 'pitch p', 'lbl acc-t') + dim(110, 110, 110, 190, '') + tx(100, 155, 'gauge g', 'lbl acc-t', 'end') + dim(740, 60, 740, 110, '') + tx(836, 48, 'edge distance', 'lbl acc-t', 'end') + `<line x1="560" y1="110" x2="700" y2="110" class="ink thin dash"/>` + ar(770, 150, 830, 150, 'load'); return g; })] });
   D.boltfail = () => {
     const base = (inner) => `<rect x="150" y="100" width="300" height="100" class="plate p1"/><rect x="390" y="100" width="300" height="100" class="plate p2"/>${inner}`;
     return { frames: [
@@ -327,7 +335,7 @@
     ] };
   };
   D.weld = () => ({ frames: [
-    fr('Fillet weld in the corner between two plates. The weakest line is the <b>throat</b>, 0.7 × size.', () => `<rect x="200" y="200" width="440" height="40" class="plate gusset"/><rect x="200" y="160" width="220" height="40" class="plate p1"/><path d="M420 200 L420 120 L500 200 z" class="weldfill a-in"/><line x1="420" y1="200" x2="460" y2="160" class="throat a-draw" pathLength="1"/>${tx(470, 150, 'throat = 0.7 s', 'lbl acc-t', 'start')}${dim(520, 120, 520, 200, 's', 26)}`),
+    fr('Fillet weld in the corner between two plates. The weakest line is the <b>throat</b>, 0.7 × size.', () => `<rect x="200" y="200" width="440" height="40" class="plate gusset"/><rect x="200" y="160" width="220" height="40" class="plate p1"/><path d="M420 200 L420 120 L500 200 z" class="weldfill a-in"/><line x1="420" y1="200" x2="460" y2="160" class="throat a-draw" pathLength="1"/>${tx(560, 112, 'throat = 0.7 s', 'lbl acc-t', 'start')}${dim(520, 120, 520, 200, 's', 26)}`),
     fr('Butt weld: plates joined edge to edge; full penetration → strength of the thinner plate.', () => `<path d="M140 120 H400 L420 150 L400 180 H140 z" class="plate p1"/><path d="M700 130 H460 L440 150 L460 170 H700 z" class="plate p2"/><path d="M400 120 L460 130 L440 150 L460 170 L400 180 L420 150 z" class="weldfill a-in"/>${tag(420, 240, 'double-V butt weld')}`),
     fr('An angle is welded along its heel and toe; the longer weld goes on the heel side, nearer the centroid.', () => Stage.draw({ kind: 'weld', a: 75, b: 75, t: 8, c: 21.4, L1: 236, L2: 94, s: 6, P: 250, name: 'ISA 75×75×8' }, { welds: true, force: true })),
   ] });
@@ -344,7 +352,7 @@
   ] });
   D.lag = () => ({ frames: [
     fr('Only the connected leg is bolted. Stress flows round the corner into the outstanding leg.', () => Stage.draw({ kind: 'angleT', a: 90, b: 60, t: 6, n: 5, e: 30, p: 50, g: 60, d: 16, name: 'ISA 90×60×6', T: 193 }, { lag: true })),
-    fr('Near the joint the stress is not uniform: the outstanding leg "lags". Far from the joint it evens out.', () => { let g = `<rect x="80" y="60" width="680" height="60" class="plate p1"/><rect x="80" y="120" width="680" height="120" fill="url(#lagG)" class="plate"/>`; for (let i = 0; i < 9; i++) { const x = 120 + i * 75, l = 90 - 70 * (i / 8); g += ar(x, 250 - 6, x, 250 - 6 - l, 'ten', 'a-in'); } return g + tx(150, 280, 'far from the joint: uniform', 'dimt') + tx(700, 280, 'at the bolts: outstanding leg lags', 'dimt') + tag(420, 40, 'β reduces the outstanding leg contribution'); }),
+    fr('Near the joint the stress is not uniform: the outstanding leg "lags". Far from the joint it evens out.', () => { let g = `<rect x="80" y="60" width="680" height="60" class="plate p1"/><rect x="80" y="120" width="680" height="120" fill="url(#lagG)" class="plate"/>`; for (let i = 0; i < 9; i++) { const x = 120 + i * 75, l = 90 - 70 * (i / 8); g += ar(x, 250 - 6, x, 250 - 6 - l, 'ten', 'a-in'); } return g + tx(150, 280, 'far from the joint: uniform', 'dimt') + tx(830, 280, 'at the bolts: outstanding leg lags', 'dimt', 'end') + tag(420, 40, 'β reduces the outstanding leg contribution'); }),
   ] });
   D.block = () => ({ frames: [
     fr('In an angle: shear along the bolt line + tension from the bolt line to the toe.', () => Stage.draw({ kind: 'angleT', a: 90, b: 60, t: 6, n: 5, e: 30, p: 50, g: 60, d: 16, name: 'ISA 90×60×6', T: 193 }, { block: true })),
@@ -380,9 +388,9 @@
     let zig = 'M346 40'; for (let i = 1; i <= 7; i++) zig += ` L${i % 2 ? 494 : 346} ${40 + i * 32}`;
     let dbl = zig; let zig2 = 'M494 40'; for (let i = 1; i <= 7; i++) zig2 += ` L${i % 2 ? 346 : 494} ${40 + i * 32}`;
     return { frames: [
-      fr('<b>Single lacing:</b> a zig-zag of flats at 40°–70° to the axis ties the two channels into one column.', () => col(`<path d="${zig}" class="lacebar a-draw" pathLength="1"/><rect x="346" y="20" width="148" height="18" class="plate cover"/><rect x="346" y="262" width="148" height="18" class="plate cover"/>${tx(600, 60, 'tie plates at ends', 'lbl', 'start')}${tx(600, 120, 'angle 40°–70°', 'lbl acc-t', 'start')}${tx(600, 160, 'λ of lacing ≤ 145', 'lbl acc-t', 'start')}${tx(600, 200, 't ≥ l/40 (single), l/60 (double)', 'lbl acc-t', 'start')}${tx(600, 240, 'designed for V = 2.5% P', 'lbl acc-t', 'start')}`)),
+      fr('<b>Single lacing:</b> a zig-zag of flats at 40°–70° to the axis ties the two channels into one column.', () => col(`<path d="${zig}" class="lacebar a-draw" pathLength="1"/><rect x="346" y="20" width="148" height="18" class="plate cover"/><rect x="346" y="262" width="148" height="18" class="plate cover"/>${tx(560, 60, 'tie plates at ends', 'lbl', 'start')}${tx(560, 120, 'angle 40°–70°', 'lbl acc-t', 'start')}${tx(560, 160, 'λ of lacing ≤ 145', 'lbl acc-t', 'start')}${tx(560, 200, 'flat t ≥ l/40 (l/60 double)', 'lbl acc-t', 'start')}${tx(560, 240, 'designed for V = 2.5% P', 'lbl acc-t', 'start')}`)),
       fr('<b>Double lacing:</b> two crossing systems — stiffer, for heavier columns.', () => col(`<path d="${dbl}" class="lacebar a-draw" pathLength="1"/><path d="${zig2}" class="lacebar a-draw" pathLength="1" style="animation-delay:.4s"/>`)),
-      fr('<b>Battens:</b> plates at intervals. Simpler, but the column is less stiff in shear (KL increased about 10%).', () => col(`${[50, 120, 190, 250].map((y, i) => `<rect x="346" y="${y - 12}" width="148" height="24" class="plate cover a-in" style="animation-delay:${i * .15}s"/>`).join('')}${tx(600, 140, 'at least 4 bays', 'lbl acc-t', 'start')}${tx(600, 180, 'λ of component ≤ 50', 'lbl acc-t', 'start')}`)),
+      fr('<b>Battens:</b> plates at intervals. Simpler, but the column is less stiff in shear (KL increased about 10%).', () => col(`${[50, 120, 190, 250].map((y, i) => `<rect x="346" y="${y - 12}" width="148" height="24" class="plate cover a-in" style="animation-delay:${i * .15}s"/>`).join('')}${tx(560, 140, 'at least 4 bays', 'lbl acc-t', 'start')}${tx(560, 180, 'λ of component ≤ 50', 'lbl acc-t', 'start')}`)),
     ] };
   };
   D.bases = () => ({ frames: [

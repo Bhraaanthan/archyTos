@@ -51,4 +51,6 @@ Moved here from `creez-studio/Washington-DC` (`dist/tos/`), unchanged apart from
 
 GitHub Pages deploys `site/` through `.github/workflows/pages.yml`.
 
+The loading screen (`site/assets/splash.js`) animates the Archy TOS logo once per browser session; add `?splash` to any URL to replay it. It respects the reduced-motion setting.
+
 Made by a student. Not a substitute for class notes or the codes themselves.
