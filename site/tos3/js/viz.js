@@ -6,7 +6,7 @@
   'use strict';
   const T = window.TOS;
   const NS = 'http://www.w3.org/2000/svg';
-  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = () => !!(window.ArchyMotion && window.ArchyMotion.off);
   const f = (x, d = 2) => T.fmt(x, d);
   const el = (tag, attrs, parent) => {
     const e = document.createElementNS(NS, tag);

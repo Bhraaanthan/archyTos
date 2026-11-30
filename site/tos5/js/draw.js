@@ -8,7 +8,7 @@
   'use strict';
   const T = window.TOS5, f = (x, d = 1) => T.fmt(x, d);
   const W = 840, H = 300;
-  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = () => !!(window.ArchyMotion && window.ArchyMotion.off);
   const DEFS = `<defs>
     ${['load', 'ten', 'comp', 'react', 'dim', 'acc', 'good'].map((k) => `<marker id="m-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-${k}"/></marker>`).join('')}
     <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="hatchline"/></pattern>

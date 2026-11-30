@@ -55,7 +55,7 @@
             <a class="mc-top" href="#m${m.n}"><span class="mc-n">0${m.n}</span>${m.n === 1 ? '<span class="mc-badge">Start here</span>' : ''}<h3>${m.name}</h3><p>${TAG[m.n]}</p></a>
             <p class="mc-k">Questions you will solve</p>
             <div class="qchips">${m.gens.map((g) => `<a class="qchip" href="#m${m.n}-practice" data-gen="${g}">${P[g].title}</a>`).join('')}</div>
-            <div class="mc-actions"><a href="#m${m.n}">Learn</a><a href="#m${m.n}-lab">Lab</a><a href="#m${m.n}-practice">Practise</a>${solved ? `<span class="mc-solved">✓ ${solved}</span>` : ''}</div>
+            <div class="mc-actions"><a href="#m${m.n}">Learn</a><a href="#m${m.n}-lab">Lab</a><a href="#m${m.n}-practice">Practice</a>${solved ? `<span class="mc-solved">✓ ${solved}</span>` : ''}</div>
           </article>`; }).join('')}</div>
       </section>`;
     $$('a[data-gen]', view()).forEach((a) => a.addEventListener('click', () => { pending = { gen: a.dataset.gen, preset: null }; }));
@@ -66,7 +66,7 @@
   /* ------------------------------ MODULE ------------------------------ */
   function renderModule(n, tab) {
     const M = C.MODULES[n - 1];
-    const tabs = [['learn', 'Learn'], ['lab', 'Lab'], ['practice', 'Practise'], ['parta', 'Theory questions']];
+    const tabs = [['learn', 'Learn'], ['lab', 'Lab'], ['practice', 'Practice'], ['parta', 'Theory questions']];
     view().innerHTML = `
       <section class="mhead">
         <p class="eyebrow">Module ${n}</p>
@@ -91,7 +91,7 @@
         ${s.kid ? `<p class="simple">${s.kid}</p>` : ''}
         <details class="exam"><summary>Exam notes & formulas</summary><div class="tbody">${s.body}</div></details>
       </article>`).join('')}
-      <div class="next-row"><a class="btn" href="#m${M.n}-lab">Try it in the lab</a><a class="btn primary" href="#m${M.n}-practice">Practise KTU questions</a></div>
+      <div class="next-row"><a class="btn" href="#m${M.n}-lab">Try it in the lab</a><a class="btn primary" href="#m${M.n}-practice">Practice KTU questions</a></div>
     </div>`;
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((e) => { const c = e.target; if (e.isIntersecting) { if (!c._demo) c._demo = mountDemo(c, demos[+c.dataset.i]); c._demo.resume(); } else if (c._demo) c._demo.pause(); }), { threshold: 0.35 }) : null;
     $$('.tcard', body).forEach((c) => { if (!demos[+c.dataset.i]) return; if (io) io.observe(c); else c._demo = mountDemo(c, demos[+c.dataset.i]); });
@@ -112,7 +112,7 @@
     show();
     return { pause() { clearInterval(timer); }, resume() { if (!userPaused && !reducedMotion()) start(); else if (reducedMotion()) stop(); } };
   }
-  const reducedMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = () => !!(window.ArchyMotion && window.ArchyMotion.off);
 
   /* ------------------------------ PART A ------------------------------ */
   function renderPartA(M, body) {
@@ -575,7 +575,7 @@
     const rows = C.FAMILIES.map((fa) => {
       const cells = papers.map((p) => fa[p.id] ? `<td class="hit${/deleted/.test(fa[p.id]) ? ' del' : ''}">${fa[p.id]}</td>` : '<td class="miss">—</td>').join('');
       const n = papers.filter((p) => fa[p.id] && !/deleted/.test(fa[p.id])).length;
-      const go = fa.gen ? `<a class="mini" href="#m${fa.m}-practice" data-gen="${fa.gen}" data-preset="">Practise</a>` : `<a class="mini" href="#m${fa.m}-parta">Revise</a>`;
+      const go = fa.gen ? `<a class="mini" href="#m${fa.m}-practice" data-gen="${fa.gen}" data-preset="">Practice</a>` : `<a class="mini" href="#m${fa.m}-parta">Revise</a>`;
       return `<tr><td><span class="pill p${fa.part}">${fa.part}</span></td><td>M${fa.m}</td><td class="fam">${fa.name}</td>${cells}<td><span class="freq f${n}">${n}/3</span></td><td>${go}</td></tr>`;
     }).join('');
     view().innerHTML = `<section class="mhead"><p class="eyebrow">Previous year questions</p><h1>Past papers</h1><p class="muted">Dec 2022, Jun 2024 and Nov 2024. The same question families repeat; only the numbers change. Open any question with its exact exam numbers.</p></section>
@@ -628,7 +628,7 @@
     const finish = () => {
       clearInterval(examTimer); const s = total();
       store.set('lastExam', { score: s, date: new Date().toLocaleDateString() });
-      const res = h(`<div class="cons ${s >= 24 ? 'good' : ''}"><h4>Paper submitted: ${s} / 60</h4><p>Part A ${scores.A.reduce((a, b) => a + b, 0)}/20 · Part B ${scores.B.reduce((a, b) => a + b, 0)}/40. Weakest module: <b>M${scores.B.indexOf(Math.min(...scores.B)) + 1}</b>. Open its Practise tab and use <i>Solve for me</i> on two questions before trying again.</p></div>`);
+      const res = h(`<div class="cons ${s >= 24 ? 'good' : ''}"><h4>Paper submitted: ${s} / 60</h4><p>Part A ${scores.A.reduce((a, b) => a + b, 0)}/20 · Part B ${scores.B.reduce((a, b) => a + b, 0)}/40. Weakest module: <b>M${scores.B.indexOf(Math.min(...scores.B)) + 1}</b>. Open its Practice tab and use <i>Solve for me</i> on two questions before trying again.</p></div>`);
       body.prepend(res); res.scrollIntoView({ behavior: 'smooth' });
     };
     $('#exEnd').addEventListener('click', finish);
@@ -644,17 +644,17 @@
         { sel: '.home-hero h1', title: 'Hi! I am your guide', text: 'This app teaches Theory of Structures III by letting you <b>see</b> beams, frames, arches and cables move.' },
         { sel: '.path', title: 'The 3-step path', text: 'Every module works the same way: <b>Learn</b> the idea with animations, <b>Play</b> with it in the lab, then <b>Solve</b> real questions with a step-by-step guide.' },
         { sel: '.mcard', title: 'Start here', text: 'Modules build on each other, so begin with Module 1. Tap a card to open it.' },
-        { sel: '.mcard .qchips', title: 'Or jump straight to a question', text: 'Each chip is a type of question that keeps coming back. Tap one to practise it directly.' },
+        { sel: '.mcard .qchips', title: 'Or jump straight to a question', text: 'Each chip is a type of question that keeps coming back. Tap one to practice it directly.' },
         { sel: '.nav', title: 'The menu', text: 'Switch modules here. Past papers and a mock exam are here too when you are ready.' },
         { sel: '.guide-fab', title: 'Need me again?', text: 'Tap this button on any page and I will show you around that page.' },
       ],
       learn: [
-        { sel: '.tabs', title: 'Four tabs per module', text: '<b>Learn</b> the idea, play in the <b>Lab</b>, <b>Practise</b> questions, and revise <b>Theory questions</b>.' },
+        { sel: '.tabs', title: 'Four tabs per module', text: '<b>Learn</b> the idea, play in the <b>Lab</b>, <b>Practice</b> questions, and revise <b>Theory questions</b>.' },
         { sel: '.demo', title: 'Watch the idea move', text: 'Each card plays a short animation with a caption. Tap the picture to go to the next frame.' },
         { sel: '.dplay', title: 'Pause any time', text: 'Pause to read the caption, then play again.' },
         { sel: '.simple', title: 'In plain words', text: 'The same idea in one simple sentence. No formulas needed yet.' },
         { sel: 'details.exam', title: 'Exam formulas', text: 'Open this when you want the formulas and the exact definitions to write in the exam.' },
-        { sel: '.next-row', title: 'Then play', text: 'When the idea makes sense, try it in the lab, then practise real questions.' },
+        { sel: '.next-row', title: 'Then play', text: 'When the idea makes sense, try it in the lab, then practice real questions.' },
       ],
       lab: [
         { sel: '.mission', title: 'Follow the missions', text: 'Each mission tells you one thing to try. When you do it, you get an explanation of what happened and why.' },

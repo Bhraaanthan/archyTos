@@ -147,7 +147,7 @@
     { p: 'J24', q: 10, m: 3, t: 'ISHB 250 @ 54.7 kg/m, 3 m, restrained in position not direction.', gen: 'm3-column', preset: 1 },
     { p: 'J24', q: 11, m: 3, t: 'Slab base ISHB 200 @ 365.9 N/m, 500 kN, M20, welded.', gen: 'm3-base', preset: 1 },
     { p: 'J24', q: 12, m: 4, t: 'SS beam 4 m, working 20 kN/m, b₁ = 100 mm.', gen: 'm4-beam', preset: 2 },
-    { p: 'J24', q: 13, m: 4, t: 'Hall 4 × 18 m, RCC slab on beams 6 m c/c (slab 120 + WC 30, 25 kN/m³).', note: 'Load per metre = (0.12 + 0.03) × 25 × spacing; imposed load is not stated — assume per IS 875 Part 2 and solve exactly like the "DL + LL" family (Practise → Design a laterally supported beam).' },
+    { p: 'J24', q: 13, m: 4, t: 'Hall 4 × 18 m, RCC slab on beams 6 m c/c (slab 120 + WC 30, 25 kN/m³).', note: 'Load per metre = (0.12 + 0.03) × 25 × spacing; imposed load is not stated — assume per IS 875 Part 2 and solve exactly like the "DL + LL" family (Practice → Design a laterally supported beam).' },
     { p: 'J24', q: 14, m: 5, t: 'Teak beam 10 kN/m, clear span 5 m, bearing 250 mm.', gen: 'm5-tbeam', preset: 0 },
     { p: 'J24', q: 15, m: 5, t: 'Deodar solid column, 650 kN, effective height 4 m.', gen: 'm5-tcol', preset: 0 },
     // Nov 2024

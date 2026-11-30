@@ -16,7 +16,7 @@
   };
   const progress = store.get('progress', {});
   const mark = (gen, solved) => { const p = progress[gen] || { tried: 0, solved: 0 }; p.tried++; if (solved) p.solved++; progress[gen] = p; store.set('progress', progress); };
-  const reducedMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = () => !!(window.ArchyMotion && window.ArchyMotion.off);
 
   /* ------------------------------ routing ------------------------------ */
   const routes = { home: renderHome, pyq: renderPYQ, exam: renderExam, codes: renderCodes };
@@ -136,7 +136,7 @@
             <a class="mc-top" href="#m${m.n}"><span class="mc-n">0${m.n}</span>${m.n === 1 ? '<span class="mc-badge">Start here</span>' : ''}<h3>${m.name}</h3><p>${TAG[m.n]}</p></a>
             <p class="mc-k">Questions you will solve</p>
             <div class="qchips">${m.gens.map((g) => `<a class="qchip" href="#m${m.n}-practice" data-gen="${g}">${P[g].title}</a>`).join('')}</div>
-            <div class="mc-actions"><a href="#m${m.n}">Learn</a><a href="#m${m.n}-lab">Lab</a><a href="#m${m.n}-practice">Practise</a><a href="#m${m.n}-parta">Theory Qs</a>${solved ? `<span class="mc-solved">✓ ${solved}</span>` : ''}</div>
+            <div class="mc-actions"><a href="#m${m.n}">Learn</a><a href="#m${m.n}-lab">Lab</a><a href="#m${m.n}-practice">Practice</a><a href="#m${m.n}-parta">Theory Qs</a>${solved ? `<span class="mc-solved">✓ ${solved}</span>` : ''}</div>
           </article>`; }).join('')}</div>
       </section>`;
     $$('a[data-gen]', view()).forEach((a) => a.addEventListener('click', () => { pending = { gen: a.dataset.gen, preset: null }; }));
@@ -147,7 +147,7 @@
   /* ------------------------------ MODULE ------------------------------ */
   function renderModule(n, tab) {
     const M = C.MODULES[n - 1];
-    const tabs = [['learn', 'Learn'], ['lab', 'Lab'], ['practice', 'Practise'], ['parta', 'Theory questions']];
+    const tabs = [['learn', 'Learn'], ['lab', 'Lab'], ['practice', 'Practice'], ['parta', 'Theory questions']];
     view().innerHTML = `<section class="mhead"><p class="eyebrow">Module ${n} · ${M.co}</p><h1>${M.name}</h1><p class="muted">${M.syllabus}</p>
         <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<a role="tab" href="#m${n}-${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}</a>`).join('')}</nav></section>
       <section id="mbody"></section>`;
@@ -165,7 +165,7 @@
         ${s.kid ? `<p class="simple">${s.kid}</p>` : ''}
         <details class="exam"><summary>Full exam notes, code clauses & tables</summary><div class="tbody">${s.body}</div></details>
       </article>`).join('')}
-      <div class="next-row"><a class="btn" href="#m${M.n}-lab">Try it in the lab</a><a class="btn primary" href="#m${M.n}-practice">Practise KTU questions</a><a class="btn" href="#m${M.n}-parta">Theory questions</a></div></div>`;
+      <div class="next-row"><a class="btn" href="#m${M.n}-lab">Try it in the lab</a><a class="btn primary" href="#m${M.n}-practice">Practice KTU questions</a><a class="btn" href="#m${M.n}-parta">Theory questions</a></div></div>`;
     observeDemos(body, '.tcard', (c) => c.dataset.demo);
   }
 
@@ -436,7 +436,7 @@
     const rows = C.FAMILIES.map((fa) => {
       const cells = papers.map((p) => fa[p.id] ? `<td class="hit">${fa[p.id]}</td>` : '<td class="miss">—</td>').join('');
       const n = papers.filter((p) => fa[p.id]).length;
-      const go = fa.gen ? `<a class="mini" href="#m${fa.m}-practice" data-gen="${fa.gen}" data-preset="0">Practise</a>` : `<a class="mini" href="#m${fa.m}-parta">Revise</a>`;
+      const go = fa.gen ? `<a class="mini" href="#m${fa.m}-practice" data-gen="${fa.gen}" data-preset="0">Practice</a>` : `<a class="mini" href="#m${fa.m}-parta">Revise</a>`;
       return `<tr><td><span class="pill p${fa.part}">${fa.part}</span></td><td>M${fa.m}</td><td class="fam">${fa.name}</td>${cells}<td><span class="freq ${n >= 5 ? 'f3' : n >= 3 ? 'f2' : ''}">${n}/6</span></td><td>${go}</td></tr>`;
     }).join('');
     view().innerHTML = `<section class="mhead"><p class="eyebrow">Previous year questions</p><h1>Past papers</h1><p class="muted">All six AET301 papers so far: Dec 2023 to May 2026. The same question families repeat; only the numbers change. Open any numerical with its exact exam numbers.</p></section>
@@ -497,7 +497,7 @@
     $$('.seg button[data-m]', body).forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.m; $$(`.seg button[data-m="${i}"]`, body).forEach((x) => x.classList.toggle('on', x === b)); mountB(i, b.dataset.g); }));
     pb.forEach((pair, i) => mountB(i, pair[0]));
     const tick = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); const el = $('#exClock'); if (!el) return clearInterval(examTimer); el.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; if (!s) finish(); };
-    const finish = () => { clearInterval(examTimer); const s = total(); store.set('lastExam', { score: s, date: new Date().toLocaleDateString() }); const res = h(`<div class="cons ${s >= 24 ? 'good' : ''}"><h4>Paper submitted: ${s} / 60</h4><p>Part A ${scores.A.reduce((a, b) => a + b, 0)}/20 · Part B ${scores.B.reduce((a, b) => a + b, 0)}/40. Weakest module: <b>M${scores.B.indexOf(Math.min(...scores.B)) + 1}</b>. Open its Practise tab and watch two solutions step by step before trying again.</p></div>`); body.prepend(res); res.scrollIntoView({ behavior: 'smooth' }); };
+    const finish = () => { clearInterval(examTimer); const s = total(); store.set('lastExam', { score: s, date: new Date().toLocaleDateString() }); const res = h(`<div class="cons ${s >= 24 ? 'good' : ''}"><h4>Paper submitted: ${s} / 60</h4><p>Part A ${scores.A.reduce((a, b) => a + b, 0)}/20 · Part B ${scores.B.reduce((a, b) => a + b, 0)}/40. Weakest module: <b>M${scores.B.indexOf(Math.min(...scores.B)) + 1}</b>. Open its Practice tab and watch two solutions step by step before trying again.</p></div>`); body.prepend(res); res.scrollIntoView({ behavior: 'smooth' }); };
     $('#exEnd').addEventListener('click', finish);
     examTimer = setInterval(tick, 1000);
   }
@@ -517,7 +517,7 @@
         { sel: '.guide-fab', title: 'Need me again?', text: 'Tap this on any page and I will show you around it.' },
       ],
       learn: [
-        { sel: '.tabs', title: 'Four tabs per module', text: '<b>Learn</b>, <b>Lab</b>, <b>Practise</b> (numericals) and <b>Theory questions</b> (Part A).' },
+        { sel: '.tabs', title: 'Four tabs per module', text: '<b>Learn</b>, <b>Lab</b>, <b>Practice</b> (numericals) and <b>Theory questions</b> (Part A).' },
         { sel: '.demo', title: 'Watch the idea move', text: 'Each card plays a short animation. Tap the picture for the next frame.' },
         { sel: '.simple', title: 'In plain words', text: 'The same idea in one simple paragraph.' },
         { sel: 'details.exam', title: 'Exam notes', text: 'Code clauses, formulas and tables to write in the exam.' },

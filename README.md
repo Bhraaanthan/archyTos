@@ -21,7 +21,7 @@ Open http://localhost:8000.
 
 - **Learn** — 33 theory cards, each taught by a 3-D lesson (`js/iso.js` axonometric renderer, `js/lessons.js`): one plain-language sentence at a time, revealed word by word while the model moves (bolts shearing, plates tearing, blocks tearing out, columns buckling, beams twisting, flitched sections transforming). The matching exam-note line lights up as each sentence plays, and every formula has a card saying where it comes from and what each symbol means in everyday words.
 - **Lab** — five interactive labs with guided missions: bolt value, angle tie failure modes, column buckling curves, beam design checks, timber column classes.
-- **Practise** — 17 question generators covering every numerical family in the six AET301 papers (Dec 2023 – May 2026). Load the exact past-paper numbers or fresh random numbers; *Show me how* opens an animated step-by-step solution with the reason for every step. Wrong answers are diagnosed (missing 1.5 load factor, √3, 0.7 throat, γ<sub>m</sub>, units …).
+- **Practice** — 17 question generators covering every numerical family in the six AET301 papers (Dec 2023 – May 2026). Load the exact past-paper numbers or fresh random numbers; *Show me how* opens an animated step-by-step solution with the reason for every step. Wrong answers are diagnosed (missing 1.5 load factor, √3, 0.7 throat, γ<sub>m</sub>, units …).
 - **Theory questions** — every Part A question asked so far, each with its own 3-D lesson (the sketch to draw), synced notes and a model answer.
 - **Past papers** — all six papers mapped by question family, with one-tap *Solve* for every numerical.
 - **Mock exam** — KTU pattern (5 × 4 + 5 × 8 = 60 marks, 3 h), auto-marked Part B.
@@ -51,6 +51,6 @@ Moved here from `creez-studio/Washington-DC` (`dist/tos/`), unchanged apart from
 
 GitHub Pages deploys `site/` through `.github/workflows/pages.yml`.
 
-The loading screen (`site/assets/splash.js`) animates the Archy TOS logo once per browser session; add `?splash` to any URL to replay it. It respects the reduced-motion setting.
+The loading screen (`site/assets/splash.js`) animates the Archy TOS logo once per browser session; add `?splash` to any URL to replay it. Animations play by default (also when the computer has "reduce motion" on); the header button turns them off (`site/assets/motion.js`).
 
 Made by a student. Not a substitute for class notes or the codes themselves.

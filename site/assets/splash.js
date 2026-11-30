@@ -25,7 +25,7 @@
   } catch (e) { /* storage blocked: show it */ }
   if (!show) return;
 
-  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = !!(window.ArchyMotion && window.ArchyMotion.off);
   const css = `
   #archy-splash { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: var(--bg, #070b14); color: var(--ink, #e9eefb); transition: opacity .45s ease, visibility .45s; cursor: pointer; --archy-blue: #36c2f0; }
   :root[data-theme="light"] #archy-splash { --archy-blue: #1597cf; }

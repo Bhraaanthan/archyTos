@@ -456,11 +456,10 @@ svg.stage { font-family: var(--f-mono); }
   .papers { grid-template-columns: minmax(0, 1fr); }
   .mgrid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .st-draw { stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }
-  .st-spark { display: none; }
-}
+/* animations switched off with the header button (assets/motion.js) */
+.no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
+.no-motion .st-draw { stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }
+.no-motion .st-spark { display: none; }
 .guide-fab svg { color: var(--accent); filter: drop-shadow(0 0 6px var(--glow)); }
 .mhead { grid-template-columns: minmax(0, 1fr); }
 .mgrid { align-items: start; }
@@ -485,3 +484,8 @@ svg.stage { font-family: var(--f-mono); }
 .brand .bmark { width: 34px; height: 21px; flex: none; color: var(--ink); }
 .brand .bmark .bbar { fill: var(--accent); }
 .brand .b1 { font-weight: 700; letter-spacing: -.03em; }
+
+.motionbtn { flex: none; border: 1px solid var(--line2); background: var(--surface2); color: var(--muted); border-radius: 99px; height: 32px; padding: 0 11px; font: 700 .72rem var(--f-mono); cursor: pointer; white-space: nowrap; }
+.motionbtn[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line2)); }
+@media (max-width: 700px) { .motionbtn { height: 28px; padding: 0 8px; font-size: .66rem; } .switch { margin-left: auto; } }
+@media (max-width: 440px) { .brand .b2 { display: none; } .top-in { gap: 8px; } }
