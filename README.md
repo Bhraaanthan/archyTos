@@ -1,5 +1,7 @@
 # archyTos — Theory of Structures study labs (KTU B.Arch, 2021 scheme)
 
+**Live:** https://creez-studio.github.io/archyTos/ · If it helps you study, please ⭐ star this repo.
+
 Two interactive study apps with the same layout and theme, switchable from the top bar of either app:
 
 | | Course | Live | Folder |
